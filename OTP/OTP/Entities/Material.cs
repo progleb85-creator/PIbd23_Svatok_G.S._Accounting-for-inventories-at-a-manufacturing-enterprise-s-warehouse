@@ -1,4 +1,6 @@
-﻿namespace OTP.Entities;
+﻿using OTP.Entities.Enums;
+
+namespace OTP.Entities;
 
 public class Material
 {

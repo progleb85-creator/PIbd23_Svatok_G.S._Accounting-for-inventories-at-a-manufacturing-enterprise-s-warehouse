@@ -1,4 +1,4 @@
-﻿namespace OTP.Entities;
+﻿namespace OTP.Entities.Enums;
 
 public enum MaterialType
 {

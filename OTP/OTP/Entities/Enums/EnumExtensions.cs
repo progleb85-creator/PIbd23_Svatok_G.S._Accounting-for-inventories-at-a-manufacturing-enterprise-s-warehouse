@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Reflection;
 
-namespace OTP.Entities;
+namespace OTP.Entities.Enums;
 
 public static class EnumExtensions
 {

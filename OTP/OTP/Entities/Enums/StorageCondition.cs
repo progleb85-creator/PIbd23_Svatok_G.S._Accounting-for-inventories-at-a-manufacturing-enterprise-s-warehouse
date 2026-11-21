@@ -1,4 +1,4 @@
-﻿namespace OTP.Entities;
+﻿namespace OTP.Entities.Enums;
 
 [Flags]
 public enum StorageCondition
@@ -15,6 +15,6 @@ public enum StorageCondition
     //Вентиляция
     Ventilated = 4,
 
-    //"Пожаробезопасное хранение
+    //Пожаробезопасное хранение
     FireSafe = 8
 }

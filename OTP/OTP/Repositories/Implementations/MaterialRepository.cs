@@ -1,4 +1,5 @@
 ﻿using OTP.Entities;
+using OTP.Entities.Enums;
 
 namespace OTP.Repositories.Implementations;
 
