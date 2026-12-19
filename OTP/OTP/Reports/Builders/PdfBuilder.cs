@@ -39,7 +39,7 @@ public sealed class PdfBuilder
 
     public PdfBuilder AddPieChart(IReadOnlyList<(string Label, double Value)> data)
     {
-        if (data.Count == 0 || data.Sum(item => item.Value) <= 0)
+        if (data.Count == 0 || data.Sum(item => item.Value) <= 0)//
         {
             throw new ArgumentException("Нет данных для построения диаграммы.");
         }
@@ -50,8 +50,8 @@ public sealed class PdfBuilder
             Height = Unit.FromCentimeter(10)
         };
 
-        chart.SeriesCollection.AddSeries().Add(data.Select(item => item.Value).ToArray());
-        chart.XValues.AddXSeries().Add(data.Select(item => item.Label).ToArray());
+        chart.SeriesCollection.AddSeries().Add(data.Select(item => item.Value).ToArray());//
+        chart.XValues.AddXSeries().Add(data.Select(item => item.Label).ToArray());//
         chart.DataLabel.Type = DataLabelType.Percent;
         chart.DataLabel.Position = DataLabelPosition.OutsideEnd;
         chart.RightArea.AddLegend();

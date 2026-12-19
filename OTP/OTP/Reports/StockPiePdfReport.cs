@@ -1,7 +1,4 @@
 using Microsoft.Extensions.Logging;
-using OTP.Repositories;
-using OTP.Reports.Builders;
-using OTP.Models.Enums;
 
 namespace OTP.Reports;
 
@@ -32,13 +29,13 @@ public sealed class StockPiePdfReport
             var materialNames = _materials.GetAll().ToDictionary(m => m.Id, m => m.Name);
 
             var data = _movements.GetAll()
-                .Where(movement => movement.Date.Date == date.Date && movement.Type == type)
-                .SelectMany(movement => movement.Items)
-                .GroupBy(item => item.MaterialId)
+                .Where(movement => movement.Date.Date == date.Date && movement.Type == type)//
+                .SelectMany(movement => movement.Items)//
+                .GroupBy(item => item.MaterialId)//
                 .Select(group => (
                     Label: materialNames.GetValueOrDefault(group.Key, "?"),
-                    Value: (double)group.Sum(item => item.Quantity)))
-                .OrderByDescending(item => item.Value)
+                    Value: (double)group.Sum(item => item.Quantity)))//
+                .OrderByDescending(item => item.Value)//
                 .ToList();
 
             if (data.Count == 0)

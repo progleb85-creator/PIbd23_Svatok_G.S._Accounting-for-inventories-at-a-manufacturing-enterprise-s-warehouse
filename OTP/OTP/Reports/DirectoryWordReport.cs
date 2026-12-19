@@ -43,11 +43,11 @@ public sealed class DirectoryWordReport
                 .AddHeading("Справочники предприятия")
                 .AddText($"Дата формирования: {DateTime.Now:dd.MM.yyyy HH:mm}");
 
-            foreach (var kind in kinds.Distinct().OrderBy(kind => kind))
+            foreach (var kind in kinds.Distinct().OrderBy(kind => kind))//
             {
                 AddDirectory(builder, kind);
             }
-
+            
             builder.Build();
             _logger.LogInformation("Отчет «Справочники» (Word) сформирован: {Path}", path);
         }
@@ -86,7 +86,7 @@ public sealed class DirectoryWordReport
                 EnumNames.Get(m.Properties),
                 m.MinStock.ToString("0.###")
             })
-            .ToList();
+            .ToList();//
 
         builder
             .AddHeading("Материалы и комплектующие")
@@ -95,7 +95,7 @@ public sealed class DirectoryWordReport
 
     private void AddProducts(WordBuilder builder)
     {
-        var materialNames = _materials.GetAll().ToDictionary(m => m.Id, m => m.Name);
+        var materialNames = _materials.GetAll().ToDictionary(m => m.Id, m => m.Name);//
 
         var rows = _products.GetAll()
             .Select(p => (IReadOnlyList<string>)new[]
@@ -115,7 +115,7 @@ public sealed class DirectoryWordReport
     {
         var rows = _warehouses.GetAll()
             .Select(w => (IReadOnlyList<string>)new[] { w.Name, w.Address })
-            .ToList();
+            .ToList();//
 
         builder
             .AddHeading("Склады")

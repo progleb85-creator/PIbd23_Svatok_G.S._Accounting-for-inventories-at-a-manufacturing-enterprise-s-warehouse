@@ -63,7 +63,7 @@ public sealed class ExcelBuilder : IDisposable
             throw new ArgumentException("Таблица должна содержать хотя бы одну колонку.");
         }
 
-        var materialized = rows.ToList();
+        var materialized = rows.ToList();//
 
         if (materialized.Any(row => row.Count != headers.Count))
         {
@@ -103,7 +103,7 @@ public sealed class ExcelBuilder : IDisposable
     {
         if (_columnWidths.Count > 0)
         {
-            var columns = new Columns(_columnWidths.OrderBy(pair => pair.Key).Select(pair => new Column
+            var columns = new Columns(_columnWidths.OrderBy(pair => pair.Key).Select(pair => new Column//
             {
                 Min = (uint)pair.Key + 1,
                 Max = (uint)pair.Key + 1,
@@ -181,7 +181,7 @@ public sealed class ExcelBuilder : IDisposable
     private void AppendRow(IReadOnlyList<object?> values, uint textStyle, uint numberStyle, bool trackWidth)
     {
         var row = new Row { RowIndex = _nextRow };
-        row.Append(values.Select((value, index) => CreateCell(value, index, textStyle, numberStyle)));
+        row.Append(values.Select((value, index) => CreateCell(value, index, textStyle, numberStyle)));//
         _sheetData.Append(row);
 
         if (trackWidth)

@@ -18,11 +18,10 @@ namespace OTP.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    MaterialType = table.Column<int>(type: "integer", nullable: false),
-                    StorageCondition = table.Column<int>(type: "integer", nullable: false),
-                    Unit = table.Column<string>(type: "varchar(20)", nullable: false),
-                    MinimumStock = table.Column<int>(type: "integer", nullable: false)
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Unit = table.Column<int>(type: "integer", nullable: false),
+                    Properties = table.Column<int>(type: "integer", nullable: false),
+                    MinStock = table.Column<decimal>(type: "numeric(18,3)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -35,9 +34,8 @@ namespace OTP.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Article = table.Column<string>(type: "varchar(30)", nullable: false),
-                    Description = table.Column<string>(type: "text", nullable: false)
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Article = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -50,8 +48,8 @@ namespace OTP.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Address = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false)
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Address = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -64,9 +62,10 @@ namespace OTP.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Date = table.Column<DateTime>(type: "date", nullable: false),
                     MaterialId = table.Column<int>(type: "integer", nullable: false),
-                    Count = table.Column<int>(type: "integer", nullable: false),
-                    RequestDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: false)
+                    Quantity = table.Column<decimal>(type: "numeric(18,3)", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -80,54 +79,45 @@ namespace OTP.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "DefectReturns",
+                name: "ProductMaterials",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    ProductId = table.Column<int>(type: "integer", nullable: false),
                     MaterialId = table.Column<int>(type: "integer", nullable: false),
-                    WarehouseId = table.Column<int>(type: "integer", nullable: false),
-                    Count = table.Column<int>(type: "integer", nullable: false),
-                    ReturnDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: false)
+                    QuantityPerUnit = table.Column<decimal>(type: "numeric(18,3)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_DefectReturns", x => x.Id);
+                    table.PrimaryKey("PK_ProductMaterials", x => new { x.ProductId, x.MaterialId });
                     table.ForeignKey(
-                        name: "FK_DefectReturns_Materials_MaterialId",
+                        name: "FK_ProductMaterials_Materials_MaterialId",
                         column: x => x.MaterialId,
                         principalTable: "Materials",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_DefectReturns_Warehouses_WarehouseId",
-                        column: x => x.WarehouseId,
-                        principalTable: "Warehouses",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ProductionIssues",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    ProductId = table.Column<int>(type: "integer", nullable: false),
-                    WarehouseId = table.Column<int>(type: "integer", nullable: false),
-                    IssueDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ProductionIssues", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_ProductionIssues_Products_ProductId",
+                        name: "FK_ProductMaterials_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StockMovements",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Date = table.Column<DateTime>(type: "date", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    WarehouseId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StockMovements", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ProductionIssues_Warehouses_WarehouseId",
+                        name: "FK_StockMovements_Warehouses_WarehouseId",
                         column: x => x.WarehouseId,
                         principalTable: "Warehouses",
                         principalColumn: "Id",
@@ -135,88 +125,89 @@ namespace OTP.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MaterialProductionIssues",
+                name: "MovementItems",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    ProductionIssueId = table.Column<int>(type: "integer", nullable: false),
+                    StockMovementId = table.Column<int>(type: "integer", nullable: false),
                     MaterialId = table.Column<int>(type: "integer", nullable: false),
-                    Count = table.Column<int>(type: "integer", nullable: false)
+                    Quantity = table.Column<decimal>(type: "numeric(18,3)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_MaterialProductionIssues", x => x.Id);
+                    table.PrimaryKey("PK_MovementItems", x => new { x.StockMovementId, x.MaterialId });
                     table.ForeignKey(
-                        name: "FK_MaterialProductionIssues_Materials_MaterialId",
+                        name: "FK_MovementItems_Materials_MaterialId",
                         column: x => x.MaterialId,
                         principalTable: "Materials",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_MaterialProductionIssues_ProductionIssues_ProductionIssueId",
-                        column: x => x.ProductionIssueId,
-                        principalTable: "ProductionIssues",
+                        name: "FK_MovementItems_StockMovements_StockMovementId",
+                        column: x => x.StockMovementId,
+                        principalTable: "StockMovements",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_DefectReturns_MaterialId",
-                table: "DefectReturns",
+                name: "IX_Materials_Name",
+                table: "Materials",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MovementItems_MaterialId",
+                table: "MovementItems",
                 column: "MaterialId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DefectReturns_WarehouseId",
-                table: "DefectReturns",
-                column: "WarehouseId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MaterialProductionIssues_MaterialId",
-                table: "MaterialProductionIssues",
+                name: "IX_ProductMaterials_MaterialId",
+                table: "ProductMaterials",
                 column: "MaterialId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaterialProductionIssues_ProductionIssueId",
-                table: "MaterialProductionIssues",
-                column: "ProductionIssueId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProductionIssues_ProductId",
-                table: "ProductionIssues",
-                column: "ProductId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProductionIssues_WarehouseId",
-                table: "ProductionIssues",
-                column: "WarehouseId");
+                name: "IX_Products_Article",
+                table: "Products",
+                column: "Article",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseRequests_MaterialId",
                 table: "PurchaseRequests",
                 column: "MaterialId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockMovements_WarehouseId",
+                table: "StockMovements",
+                column: "WarehouseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Warehouses_Name",
+                table: "Warehouses",
+                column: "Name",
+                unique: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "DefectReturns");
+                name: "MovementItems");
 
             migrationBuilder.DropTable(
-                name: "MaterialProductionIssues");
+                name: "ProductMaterials");
 
             migrationBuilder.DropTable(
                 name: "PurchaseRequests");
 
             migrationBuilder.DropTable(
-                name: "ProductionIssues");
-
-            migrationBuilder.DropTable(
-                name: "Materials");
+                name: "StockMovements");
 
             migrationBuilder.DropTable(
                 name: "Products");
+
+            migrationBuilder.DropTable(
+                name: "Materials");
 
             migrationBuilder.DropTable(
                 name: "Warehouses");

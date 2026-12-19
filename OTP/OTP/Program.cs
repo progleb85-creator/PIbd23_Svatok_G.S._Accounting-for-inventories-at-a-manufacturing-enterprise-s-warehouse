@@ -1,4 +1,5 @@
 using Autofac;
+using PdfSharp;
 using Serilog;
 
 namespace OTP
@@ -15,6 +16,7 @@ namespace OTP
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
             var loggerFactory = LoggingConfigurator.Configure();
+            PdfSharpLicense.SetAgplLicense();
 
             Application.ThreadException += (_, e) =>
             {

@@ -43,7 +43,7 @@ public sealed class WordBuilder : IDisposable
             throw new ArgumentException("Число ширин колонок должно совпадать с числом колонок таблицы.");
         }
 
-        var allRows = new[] { headers }.Concat(rows).ToList();
+        var allRows = new[] { headers }.Concat(rows).ToList();//
 
         if (allRows.Any(row => row.Count != headers.Count))
         {

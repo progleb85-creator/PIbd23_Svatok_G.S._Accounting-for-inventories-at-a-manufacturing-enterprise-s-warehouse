@@ -16,7 +16,7 @@ public sealed class OperationsReportForm : EditDialogBase
         _toBox.Value = DateTime.Today;
 
         var items = new List<ListItem<int?>> { new(null, "Все материалы") };
-        items.AddRange(materials.GetAll().Select(m => new ListItem<int?>(m.Id, m.Name)));
+        items.AddRange(materials.GetAll().Select(m => new ListItem<int?>(m.Id, m.Name)));//
 
         _materialBox.DisplayMember = nameof(ListItem<int?>.Text);
         _materialBox.ValueMember = nameof(ListItem<int?>.Value);

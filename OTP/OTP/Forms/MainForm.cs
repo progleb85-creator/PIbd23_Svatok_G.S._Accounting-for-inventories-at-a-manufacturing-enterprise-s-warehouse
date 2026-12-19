@@ -16,6 +16,7 @@ public sealed class MainForm : Form
         ClientSize = new Size(900, 560);
         StartPosition = FormStartPosition.CenterScreen;
         BackgroundImage = Properties.Resources.b120e9f9_a1c5_4044_a0e3_8168ec75d463;
+        BackgroundImageLayout = ImageLayout.Stretch;
 
         var catalogsMenu = new ToolStripMenuItem("Справочники");
         catalogsMenu.DropDownItems.Add(CreateMenuItem("Материалы и комплектующие", materialListFactory));

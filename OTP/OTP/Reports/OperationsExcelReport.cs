@@ -47,7 +47,7 @@ public sealed class OperationsExcelReport
         try
         {
             var materialNames = _materials.GetAll().ToDictionary(m => m.Id, m => m.Name);
-            var rows = LoadRows(from.Date, to.Date, materialId, materialNames);
+            var rows = LoadRows(from.Date, to.Date, materialId, materialNames);//
 
             if (rows.Count == 0)
             {
@@ -104,7 +104,7 @@ public sealed class OperationsExcelReport
         var warehouseNames = _warehouses.GetAll().ToDictionary(w => w.Id, w => w.Name);
 
         var movementRows = _movements.GetAll()
-            .Where(movement => movement.Date >= from && movement.Date <= to)
+            .Where(movement => movement.Date >= from && movement.Date <= to)//
             .SelectMany(movement => movement.Items
                 .Where(item => materialId is null || item.MaterialId == materialId)
                 .Select(item => new OperationRow(

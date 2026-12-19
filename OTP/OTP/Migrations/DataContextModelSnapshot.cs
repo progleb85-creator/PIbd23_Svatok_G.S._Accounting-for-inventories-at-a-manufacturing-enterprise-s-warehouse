@@ -22,7 +22,7 @@ namespace OTP.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("OTP.Entities.DefectReturn", b =>
+            modelBuilder.Entity("OTP.Models.Material", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,85 +30,47 @@ namespace OTP.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Count")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("MaterialId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("ReturnDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("WarehouseId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MaterialId");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.ToTable("DefectReturns");
-                });
-
-            modelBuilder.Entity("OTP.Entities.Material", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("MaterialType")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("MinimumStock")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("MinStock")
+                        .HasColumnType("numeric(18,3)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
-                    b.Property<int>("StorageCondition")
+                    b.Property<int>("Properties")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Unit")
-                        .IsRequired()
-                        .HasColumnType("varchar(20)");
+                    b.Property<int>("Unit")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Materials");
                 });
 
-            modelBuilder.Entity("OTP.Entities.MaterialProductionIssue", b =>
+            modelBuilder.Entity("OTP.Models.MovementItem", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Count")
+                    b.Property<int>("StockMovementId")
                         .HasColumnType("integer");
 
                     b.Property<int>("MaterialId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("ProductionIssueId")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric(18,3)");
 
-                    b.HasKey("Id");
+                    b.HasKey("StockMovementId", "MaterialId");
 
                     b.HasIndex("MaterialId");
 
-                    b.HasIndex("ProductionIssueId");
-
-                    b.ToTable("MaterialProductionIssues");
+                    b.ToTable("MovementItems");
                 });
 
-            modelBuilder.Entity("OTP.Entities.Product", b =>
+            modelBuilder.Entity("OTP.Models.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -118,64 +80,59 @@ namespace OTP.Migrations
 
                     b.Property<string>("Article")
                         .IsRequired()
-                        .HasColumnType("varchar(30)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Article")
+                        .IsUnique();
 
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("OTP.Entities.ProductionIssue", b =>
+            modelBuilder.Entity("OTP.Models.ProductMaterial", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("IssueDate")
-                        .HasColumnType("timestamp without time zone");
-
                     b.Property<int>("ProductId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("WarehouseId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.ToTable("ProductionIssues");
-                });
-
-            modelBuilder.Entity("OTP.Entities.PurchaseRequest", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Count")
                         .HasColumnType("integer");
 
                     b.Property<int>("MaterialId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("RequestDate")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<decimal>("QuantityPerUnit")
+                        .HasColumnType("numeric(18,3)");
+
+                    b.HasKey("ProductId", "MaterialId");
+
+                    b.HasIndex("MaterialId");
+
+                    b.ToTable("ProductMaterials");
+                });
+
+            modelBuilder.Entity("OTP.Models.PurchaseRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("MaterialId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -184,7 +141,31 @@ namespace OTP.Migrations
                     b.ToTable("PurchaseRequests");
                 });
 
-            modelBuilder.Entity("OTP.Entities.Warehouse", b =>
+            modelBuilder.Entity("OTP.Models.StockMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.ToTable("StockMovements");
+                });
+
+            modelBuilder.Entity("OTP.Models.Warehouse", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -194,77 +175,61 @@ namespace OTP.Migrations
 
                     b.Property<string>("Address")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Warehouses");
                 });
 
-            modelBuilder.Entity("OTP.Entities.DefectReturn", b =>
+            modelBuilder.Entity("OTP.Models.MovementItem", b =>
                 {
-                    b.HasOne("OTP.Entities.Material", "Material")
+                    b.HasOne("OTP.Models.Material", "Material")
                         .WithMany()
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("OTP.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.HasOne("OTP.Models.StockMovement", "Movement")
+                        .WithMany("Items")
+                        .HasForeignKey("StockMovementId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Material");
 
-                    b.Navigation("Warehouse");
+                    b.Navigation("Movement");
                 });
 
-            modelBuilder.Entity("OTP.Entities.MaterialProductionIssue", b =>
+            modelBuilder.Entity("OTP.Models.ProductMaterial", b =>
                 {
-                    b.HasOne("OTP.Entities.Material", "Material")
+                    b.HasOne("OTP.Models.Material", "Material")
                         .WithMany()
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("OTP.Entities.ProductionIssue", null)
-                        .WithMany("Materials")
-                        .HasForeignKey("ProductionIssueId")
+                    b.HasOne("OTP.Models.Product", null)
+                        .WithMany("Norms")
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Material");
                 });
 
-            modelBuilder.Entity("OTP.Entities.ProductionIssue", b =>
+            modelBuilder.Entity("OTP.Models.PurchaseRequest", b =>
                 {
-                    b.HasOne("OTP.Entities.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("OTP.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("Warehouse");
-                });
-
-            modelBuilder.Entity("OTP.Entities.PurchaseRequest", b =>
-                {
-                    b.HasOne("OTP.Entities.Material", "Material")
+                    b.HasOne("OTP.Models.Material", "Material")
                         .WithMany()
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -273,9 +238,25 @@ namespace OTP.Migrations
                     b.Navigation("Material");
                 });
 
-            modelBuilder.Entity("OTP.Entities.ProductionIssue", b =>
+            modelBuilder.Entity("OTP.Models.StockMovement", b =>
                 {
-                    b.Navigation("Materials");
+                    b.HasOne("OTP.Models.Warehouse", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("OTP.Models.Product", b =>
+                {
+                    b.Navigation("Norms");
+                });
+
+            modelBuilder.Entity("OTP.Models.StockMovement", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
