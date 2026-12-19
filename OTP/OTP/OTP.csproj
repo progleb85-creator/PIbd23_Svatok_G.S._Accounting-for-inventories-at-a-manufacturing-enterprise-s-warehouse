@@ -30,6 +30,8 @@
     <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="11.0.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
     <PackageReference Include="Unity" Version="5.11.10" />
     <PackageReference Include="Unity.Microsoft.Logging" Version="5.11.1" />
   </ItemGroup>

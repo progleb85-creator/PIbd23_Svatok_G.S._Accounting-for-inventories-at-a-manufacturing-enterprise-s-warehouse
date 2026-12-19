@@ -3,6 +3,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Color = DocumentFormat.OpenXml.Spreadsheet.Color;
+using Font = DocumentFormat.OpenXml.Spreadsheet.Font;
 
 namespace OTP.Reports.Builders;
 

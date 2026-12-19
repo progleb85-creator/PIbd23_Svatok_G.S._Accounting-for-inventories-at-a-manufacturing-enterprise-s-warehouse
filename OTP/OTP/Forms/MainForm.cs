@@ -15,6 +15,7 @@ public sealed class MainForm : Form
         Text = "Учет материальных запасов на складе производственного предприятия";
         ClientSize = new Size(900, 560);
         StartPosition = FormStartPosition.CenterScreen;
+        BackgroundImage = b120e9f9-a1c5-4044-a0e3-8168ec75d463.jpg;
 
         var catalogsMenu = new ToolStripMenuItem("Справочники");
         catalogsMenu.DropDownItems.Add(CreateMenuItem("Материалы и комплектующие", materialListFactory));
@@ -47,5 +48,19 @@ public sealed class MainForm : Form
         };
 
         return item;
+    }
+
+    private void InitializeComponent()
+    {
+        SuspendLayout();
+        // 
+        // MainForm
+        // 
+        BackgroundImage = Properties.Resources.b120e9f9_a1c5_4044_a0e3_8168ec75d463;
+        BackgroundImageLayout = ImageLayout.Stretch;
+        ClientSize = new Size(284, 261);
+        Name = "MainForm";
+        ResumeLayout(false);
+
     }
 }
