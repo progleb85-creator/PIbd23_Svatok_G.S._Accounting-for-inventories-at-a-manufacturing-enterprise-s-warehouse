@@ -1,27 +1,36 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace OTP.Entities;
 
-public class Warehouse
+[Index(nameof(Name), IsUnique = true)]
+public sealed class Warehouse : Entity
 {
-    [Key]
-    public int Id { get; private set; }
-
-    [Required]
-    [MaxLength(100)]
-    public string Name { get; private set; } = string.Empty;
+    private Warehouse()
+    {
+    }
 
     [Required]
     [MaxLength(200)]
+    public string Name { get; private set; } = string.Empty;
+
+    [Required]
+    [MaxLength(500)]
     public string Address { get; private set; } = string.Empty;
 
-    public static Warehouse CreateEntity(int id, string name, string address)
+    public static Warehouse Create(string name, string address)
     {
-        return new Warehouse
-        {
-            Id = id,
-            Name = name ?? string.Empty,
-            Address = address ?? string.Empty
-        };
+        var warehouse = new Warehouse();
+        warehouse.Update(name, address);
+        return warehouse;
+    }
+
+    public void Update(string name, string address)
+    {
+        var validName = Guard.NotBlank(name, "Название");
+        var validAddress = Guard.NotBlank(address, "Адрес");
+
+        Name = validName;
+        Address = validAddress;
     }
 }

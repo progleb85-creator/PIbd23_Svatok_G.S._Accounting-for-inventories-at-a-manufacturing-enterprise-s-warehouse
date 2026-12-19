@@ -1,39 +1,43 @@
-﻿using OTP.Entities.Enums;
+﻿using Microsoft.EntityFrameworkCore;
+using OTP.Entities.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OTP.Entities;
 
-public class Material
+[Index(nameof(Name), IsUnique = true)]
+public sealed class Material : Entity
 {
-    [Key]
-    public int Id { get; private set; }
+    private Material()
+    {
+    }
 
     [Required]
-    [MaxLength(100)]
+    [MaxLength(200)]
     public string Name { get; private set; } = string.Empty;
 
-    public MaterialType MaterialType { get; private set; }
+    public UnitOfMeasure Unit { get; private set; }
 
-    public StorageCondition StorageCondition { get; private set; }
+    public MaterialProperties Properties { get; private set; }
 
-    [Required]
-    [Column(TypeName = "varchar(20)")]
-    public string Unit { get; private set; } = string.Empty;
+    [Column(TypeName = "numeric(18,3)")]
+    public decimal MinStock { get; private set; }
 
-    public int MinimumStock { get; private set; }
-
-    public static Material CreateEntity(int id, string name, MaterialType materialType,
-        StorageCondition storageCondition, string unit, int minimumStock)
+    public static Material Create(string name, UnitOfMeasure unit, MaterialProperties properties, decimal minStock)
     {
-        return new Material
-        {
-            Id = id,
-            Name = name ?? string.Empty,
-            MaterialType = materialType,
-            StorageCondition = storageCondition,
-            Unit = unit ?? string.Empty,
-            MinimumStock = minimumStock
-        };
+        var material = new Material();
+        material.Update(name, unit, properties, minStock);
+        return material;
+    }
+
+    public void Update(string name, UnitOfMeasure unit, MaterialProperties properties, decimal minStock)
+    {
+        var validName = Guard.NotBlank(name, "Название");
+        var validMinStock = Guard.NotNegative(minStock, "Минимальный остаток");
+
+        Name = validName;
+        Unit = unit;
+        Properties = properties;
+        MinStock = validMinStock;
     }
 }

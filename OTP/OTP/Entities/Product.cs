@@ -1,33 +1,49 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using Microsoft.EntityFrameworkCore;
+using OTP.Entities;
+using System.ComponentModel.DataAnnotations;
 
 namespace OTP.Entities;
 
-public class Product
+[Index(nameof(Article), IsUnique = true)]
+public sealed class Product : Entity
 {
-    [Key]
-    public int Id { get; private set; }
+    private readonly List<ProductMaterial> _norms = new();
+
+    private Product()
+    {
+    }
 
     [Required]
-    [MaxLength(100)]
+    [MaxLength(200)]
     public string Name { get; private set; } = string.Empty;
 
     [Required]
-    [Column(TypeName = "varchar(30)")]
+    [MaxLength(50)]
     public string Article { get; private set; } = string.Empty;
 
-    [Required]
-    [Column(TypeName = "text")]
-    public string Description { get; private set; } = string.Empty;
+    public IReadOnlyList<ProductMaterial> Norms => _norms;
 
-    public static Product CreateEntity(int id, string name, string article, string description)
+    public static Product Create(string name, string article, IEnumerable<ProductMaterial> norms)
     {
-        return new Product
+        var product = new Product();
+        product.Update(name, article, norms);
+        return product;
+    }
+
+    public void Update(string name, string article, IEnumerable<ProductMaterial> norms)
+    {
+        var validName = Guard.NotBlank(name, "Название");
+        var validArticle = Guard.NotBlank(article, "Артикул");
+        var validNorms = Guard.NotNull(norms, nameof(norms)).ToList();
+
+        if (validNorms.Count == 0)
         {
-            Id = id,
-            Name = name ?? string.Empty,
-            Article = article ?? string.Empty,
-            Description = description ?? string.Empty
-        };
+            throw new ArgumentException("Укажите хотя бы один материал, необходимый для изделия.");
+        }
+
+        Name = validName;
+        Article = validArticle;
+        _norms.Clear();
+        _norms.AddRange(validNorms);
     }
 }

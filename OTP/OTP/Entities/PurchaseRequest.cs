@@ -1,35 +1,34 @@
-﻿using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
+﻿using OTP.Entities.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text.Json.Serialization;
+
 
 namespace OTP.Entities;
 
-public class PurchaseRequest
+public sealed class PurchaseRequest : Entity
 {
-    [Key]
-    public int Id { get; private set; }
+    private PurchaseRequest()
+    {
+    }
 
-    [ForeignKey(nameof(Material))]
+    [Column(TypeName = "date")]
+    public DateTime Date { get; private set; }
+
     public int MaterialId { get; private set; }
 
-    public int Count { get; private set; }
-
-    [Column(TypeName = "timestamp without time zone")]
-    public DateTime RequestDate { get; private set; }
-
-    [Browsable(false)]
-    [JsonIgnore]
+    [ForeignKey(nameof(MaterialId))]
     public Material? Material { get; private set; }
 
-    public static PurchaseRequest CreateOperation(int id, int materialId, int count)
-    {
-        return new PurchaseRequest
+    [Column(TypeName = "numeric(18,3)")]
+    public decimal Quantity { get; private set; }
+
+    public RequestStatus Status { get; private set; }
+
+    public static PurchaseRequest Create(DateTime date, int materialId, decimal quantity)
+        => new()
         {
-            Id = id,
-            MaterialId = materialId,
-            Count = count,
-            RequestDate = DateTime.Now
+            Date = date,
+            MaterialId = Guard.Selected(materialId, "Материал"),
+            Quantity = Guard.Positive(quantity, "Количество"),
+            Status = RequestStatus.Open
         };
-    }
 }
