@@ -1,5 +1,6 @@
 using OTP.Entities;
 using OTP.Repositories;
+using System.ComponentModel;
 
 namespace OTP.Forms;
 
@@ -9,6 +10,7 @@ public partial class FormProduct : Form
 
     private int? _productId;
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Id
     {
         set

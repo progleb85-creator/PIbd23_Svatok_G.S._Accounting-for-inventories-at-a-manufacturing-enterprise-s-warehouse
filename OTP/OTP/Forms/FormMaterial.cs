@@ -1,6 +1,7 @@
 using OTP.Entities;
 using OTP.Entities.Enums;
 using OTP.Repositories;
+using System.ComponentModel;
 
 namespace OTP.Forms;
 
@@ -10,6 +11,7 @@ public partial class FormMaterial : Form
 
     private int? _materialId;
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Id
     {
         set

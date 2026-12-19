@@ -7,7 +7,7 @@ namespace OTP.Data;
 public class DataContext : DbContext
 {
     private const string ConnectionString =
-        "Host=localhost;Port=5432;Database=warehouse_accounting;Username=postgres;Password=Marzipan05";
+        "Host=localhost;Port=5433;Database=warehouse_accounting;Username=postgres;Password=Marzipan05";
 
     private readonly ILoggerFactory? _loggerFactory;
 
