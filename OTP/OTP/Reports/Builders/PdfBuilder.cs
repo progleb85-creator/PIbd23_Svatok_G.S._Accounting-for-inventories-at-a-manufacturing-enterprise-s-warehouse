@@ -66,4 +66,9 @@ public sealed class PdfBuilder
         renderer.RenderDocument();
         renderer.PdfDocument.Save(path);
     }
+
+    internal object AddPieChart(List<(object, double)> data)
+    {
+        throw new NotImplementedException();
+    }
 }

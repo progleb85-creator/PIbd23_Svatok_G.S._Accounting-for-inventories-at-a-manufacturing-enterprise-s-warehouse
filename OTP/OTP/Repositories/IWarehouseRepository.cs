@@ -1,12 +1,6 @@
-﻿using OTP.Entities;
-
 namespace OTP.Repositories;
 
-public interface IWarehouseRepository
+public interface IWarehouseRepository : ICrudRepository<Warehouse>
 {
-    IEnumerable<Warehouse> ReadWarehouses();
-    Warehouse ReadWarehouseById(int id);
-    void CreateWarehouse(Warehouse warehouse);
-    void UpdateWarehouse(Warehouse warehouse);
-    void DeleteWarehouse(int id);
+    bool NameExists(string name, int excludeId);
 }

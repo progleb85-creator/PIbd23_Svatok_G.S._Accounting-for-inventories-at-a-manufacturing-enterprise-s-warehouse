@@ -1,29 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using OTP.Entities;
 
 namespace OTP.Data;
 
-public class DataContext : DbContext
+public sealed class DataContext : DbContext
 {
-    private const string ConnectionString =
-        "Host=localhost;Port=5433;Database=warehouse_accounting;Username=postgres;Password=Marzipan05";
-
     private readonly ILoggerFactory? _loggerFactory;
-
-    public DbSet<Material> Materials { get; set; } = null!;
-
-    public DbSet<Product> Products { get; set; } = null!;
-
-    public DbSet<Warehouse> Warehouses { get; set; } = null!;
-
-    public DbSet<ProductionIssue> ProductionIssues { get; set; } = null!;
-
-    public DbSet<MaterialProductionIssue> MaterialProductionIssues { get; set; } = null!;
-
-    public DbSet<DefectReturn> DefectReturns { get; set; } = null!;
-
-    public DbSet<PurchaseRequest> PurchaseRequests { get; set; } = null!;
 
     public DataContext()
     {
@@ -31,13 +14,28 @@ public class DataContext : DbContext
 
     public DataContext(ILoggerFactory loggerFactory)
     {
-        _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory));
+        _loggerFactory = loggerFactory;
     }
+
+    public DbSet<Material> Materials => Set<Material>();
+
+    public DbSet<Product> Products => Set<Product>();
+
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+
+    public DbSet<ProductMaterial> ProductMaterials => Set<ProductMaterial>();
+
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+
+    public DbSet<MovementItem> MovementItems => Set<MovementItem>();
+
+    public DbSet<PurchaseRequest> PurchaseRequests => Set<PurchaseRequest>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseNpgsql(ConnectionString);
-        if (_loggerFactory != null)
+        optionsBuilder.UseNpgsql(AppConfiguration.Load().GetConnectionString("Default"));
+
+        if (_loggerFactory is not null)
         {
             optionsBuilder.UseLoggerFactory(_loggerFactory);
         }
@@ -45,46 +43,54 @@ public class DataContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<ProductionIssue>()
-            .HasOne(x => x.Product)
-            .WithMany()
-            .HasForeignKey(x => x.ProductId)
-            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Product>()
+            .Navigation(product => product.Norms)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        modelBuilder.Entity<ProductionIssue>()
-            .HasOne(x => x.Warehouse)
-            .WithMany()
-            .HasForeignKey(x => x.WarehouseId)
-            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<StockMovement>()
+            .Navigation(movement => movement.Items)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        modelBuilder.Entity<ProductionIssue>()
-            .HasMany(x => x.Materials)
-            .WithOne()
-            .HasForeignKey(x => x.ProductionIssueId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ProductMaterial>(entity =>
+        {
+            entity.HasKey(link => new { link.ProductId, link.MaterialId });
 
-        modelBuilder.Entity<MaterialProductionIssue>()
-            .HasOne(x => x.Material)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialId)
-            .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Product>()
+                .WithMany(product => product.Norms)
+                .HasForeignKey(link => link.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<DefectReturn>()
-            .HasOne(x => x.Material)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialId)
-            .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(link => link.Material)
+                .WithMany()
+                .HasForeignKey(link => link.MaterialId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
-        modelBuilder.Entity<DefectReturn>()
-            .HasOne(x => x.Warehouse)
+        modelBuilder.Entity<MovementItem>(entity =>
+        {
+            entity.HasKey(item => new { item.StockMovementId, item.MaterialId });
+
+            entity.HasOne(item => item.Movement)
+                .WithMany(movement => movement.Items)
+                .HasForeignKey(item => item.StockMovementId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(item => item.Material)
+                .WithMany()
+                .HasForeignKey(item => item.MaterialId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<StockMovement>()
+            .HasOne(movement => movement.Warehouse)
             .WithMany()
-            .HasForeignKey(x => x.WarehouseId)
+            .HasForeignKey(movement => movement.WarehouseId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<PurchaseRequest>()
-            .HasOne(x => x.Material)
+            .HasOne(request => request.Material)
             .WithMany()
-            .HasForeignKey(x => x.MaterialId)
+            .HasForeignKey(request => request.MaterialId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

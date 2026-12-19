@@ -1,6 +1,4 @@
-﻿using OTP.Entities;
-
-namespace OTP.Repositories;
+﻿namespace OTP.Repositories;
 
 public interface IDefectReturnRepository
 {

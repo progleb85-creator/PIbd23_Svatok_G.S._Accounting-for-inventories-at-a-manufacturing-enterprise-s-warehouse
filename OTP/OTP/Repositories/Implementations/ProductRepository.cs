@@ -1,109 +1,43 @@
-﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using OTP.Data;
-using OTP.Entities;
+using OTP.Repositories.Implementations;
 
 namespace OTP.Repositories.Implementations;
 
-internal class ProductRepository : IProductRepository
+public sealed class ProductRepository : EfCrudRepository<Product>, IProductRepository
 {
-    private readonly DataContext _context;
-
-    private readonly ILogger<ProductRepository> _logger;
-
     public ProductRepository(DataContext context, ILogger<ProductRepository> logger)
+        : base(context, logger)
     {
-        _context = context ??
-            throw new ArgumentNullException(nameof(context));
-        _logger = logger ??
-            throw new ArgumentNullException(nameof(logger));
     }
 
-    public void CreateProduct(Product product)
+    protected override bool UsesTransaction => true;
+
+    protected override IQueryable<Product> Query => base.Query.Include(product => product.Norms);
+
+    public bool ArticleExists(string article, int excludeId)
     {
-        _logger.LogInformation("Добавление объекта");
-        _logger.LogDebug("Объект: {json}", JsonSerializer.Serialize(product));
-        try
-        {
-            _context.Products.Add(product);
-            _context.SaveChanges();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при добавлении объекта");
-            throw;
-        }
+        var normalized = article.Trim().ToLower();
+        return Context.Products.Any(p => p.Id != excludeId && p.Article.ToLower() == normalized);
     }
 
-    public void DeleteProduct(int id)
+    public override void Update(Product item)
     {
-        _logger.LogInformation("Удаление объекта");
-        _logger.LogDebug("Объект: {id}", id);
-        try
-        {
-            var entity = _context.Products.FirstOrDefault(x => x.Id == id) ??
-                throw new InvalidOperationException($"Запись с идентификатором {id} не найдена");
-            _context.Products.Remove(entity);
-            _context.SaveChanges();
-        }
-        catch (DbUpdateException ex)
-        {
-            _logger.LogError(ex, "Ошибка при удалении объекта");
-            throw new InvalidOperationException("Запись используется в других данных и не может быть удалена", ex);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при удалении объекта");
-            throw;
-        }
-    }
+        Guard.NotNull(item, nameof(item));
+        Logger.LogInformation("Product: обновление {@Item}", item);
 
-    public Product ReadProductById(int id)
-    {
-        _logger.LogInformation("Получение объекта по идентификатору");
-        _logger.LogDebug("Объект: {id}", id);
-        try
+        Execute("обновление", () =>
         {
-            return _context.Products.AsNoTracking().FirstOrDefault(x => x.Id == id) ??
-                throw new InvalidOperationException($"Запись с идентификатором {id} не найдена");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при получении объекта по идентификатору");
-            throw;
-        }
-    }
+            Context.ProductMaterials.Where(link => link.ProductId == item.Id).ExecuteDelete();
 
-    public IEnumerable<Product> ReadProducts()
-    {
-        _logger.LogInformation("Получение всех объектов");
-        try
-        {
-            return _context.Products.AsNoTracking().OrderBy(x => x.Id).ToList();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при получении всех объектов");
-            throw;
-        }
-    }
+            var stored = Context.Products.First(product => product.Id == item.Id);
+            stored.Update(
+                item.Name,
+                item.Article,
+                item.Norms.Select(link => ProductMaterial.Create(link.MaterialId, link.QuantityPerUnit)));
+            Context.SaveChanges();
+        });
 
-    public void UpdateProduct(Product product)
-    {
-        _logger.LogInformation("Редактирование объекта");
-        _logger.LogDebug("Объект: {json}", JsonSerializer.Serialize(product));
-        try
-        {
-            var existing = _context.Products.FirstOrDefault(x => x.Id == product.Id) ??
-                throw new InvalidOperationException($"Запись с идентификатором {product.Id} не найдена");
-            _context.Entry(existing).CurrentValues.SetValues(product);
-            _context.SaveChanges();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при редактировании объекта");
-            throw;
-        }
+        Logger.LogInformation("Product: обновлено, Id = {Id}", item.Id);
     }
 }

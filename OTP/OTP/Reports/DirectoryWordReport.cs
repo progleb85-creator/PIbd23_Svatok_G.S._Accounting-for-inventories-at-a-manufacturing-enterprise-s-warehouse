@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using OTP.Repositories;
+using OTP.Reports.Builders;
 
 namespace OTP.Reports;
 

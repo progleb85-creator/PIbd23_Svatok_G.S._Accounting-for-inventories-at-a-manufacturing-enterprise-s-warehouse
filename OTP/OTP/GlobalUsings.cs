@@ -1,0 +1,9 @@
+global using OTP.Data;
+global using OTP.Forms;
+global using OTP.Infrastructure;
+global using OTP.Models;
+global using OTP.Reports;
+global using OTP.Reports.Builders;
+global using OTP.Repositories;
+global using OTP.Repositories.Implementations;
+global using OTP.Models.Enums;

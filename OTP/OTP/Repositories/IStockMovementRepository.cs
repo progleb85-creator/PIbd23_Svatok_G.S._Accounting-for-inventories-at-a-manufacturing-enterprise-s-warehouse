@@ -1,5 +1,3 @@
-using OTP.Entities;
-
 namespace OTP.Repositories;
 
 public interface IStockMovementRepository : IOperationRepository<StockMovement>

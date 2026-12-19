@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using OTP.Repositories;
+using OTP.Reports.Builders;
+using OTP.Models.Enums;
 
 namespace OTP.Reports;
 
@@ -48,7 +50,7 @@ public sealed class StockPiePdfReport
                 .AddHeading($"Распределение материалов: {EnumNames.Get(type).ToLower()}")
                 .AddText($"Дата: {date:dd.MM.yyyy}")
                 .AddText("Доля каждого материала в общем количестве по операциям за день.")
-                .AddPieChart(data)
+                .AddPieChart((IReadOnlyList<(string Label, double Value)>)data)
                 .Save(path);
 
             _logger.LogInformation("Отчет «Диаграмма движения материалов» (PDF) сформирован: {Path}, материалов {Count}", path, data.Count);

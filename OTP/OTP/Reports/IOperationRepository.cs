@@ -1,4 +1,6 @@
-namespace WarehouseAccounting.Repositories;
+using OTP.Repositories;
+
+namespace OTP.Reports;
 
 public interface IOperationRepository<T> where T : Entity
 {

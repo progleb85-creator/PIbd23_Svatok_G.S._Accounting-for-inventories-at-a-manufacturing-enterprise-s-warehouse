@@ -1,70 +1,28 @@
-﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using OTP.Data;
-using OTP.Entities;
+using OTP.Models.Enums;
+using OTP.Repositories.Implementations;
 
 namespace OTP.Repositories.Implementations;
 
-internal class PurchaseRequestRepository : IPurchaseRequestRepository
+public sealed class PurchaseRequestRepository : EfOperationRepository<PurchaseRequest>, IPurchaseRequestRepository
 {
-    private readonly DataContext _context;
-
-    private readonly ILogger<PurchaseRequestRepository> _logger;
-
     public PurchaseRequestRepository(DataContext context, ILogger<PurchaseRequestRepository> logger)
+        : base(context, logger)
     {
-        _context = context ??
-            throw new ArgumentNullException(nameof(context));
-        _logger = logger ??
-            throw new ArgumentNullException(nameof(logger));
     }
 
-    public void CreatePurchaseRequest(PurchaseRequest purchaseRequest)
+    public bool HasOpenRequest(int materialId)
+        => Context.PurchaseRequests.Any(r => r.MaterialId == materialId && r.Status == RequestStatus.Open);
+
+    public void CloseOpenRequests(int materialId)
     {
-        _logger.LogInformation("Добавление объекта");
-        _logger.LogDebug("Объект: {json}", JsonSerializer.Serialize(purchaseRequest));
-        try
-        {
-            _context.PurchaseRequests.Add(purchaseRequest);
-            _context.SaveChanges();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при добавлении объекта");
-            throw;
-        }
-    }
+        Logger.LogInformation("PurchaseRequest: закрытие открытых заявок по материалу {MaterialId}", materialId);
 
-    public IEnumerable<PurchaseRequest> ReadPurchaseRequests(DateTime? dateFrom = null, DateTime? dateTo = null,
-        int? materialId = null)
-    {
-        _logger.LogInformation("Получение всех объектов");
-        _logger.LogDebug("Параметры: {dateFrom}, {dateTo}, {materialId}", dateFrom, dateTo, materialId);
-        try
-        {
-            IQueryable<PurchaseRequest> query = _context.PurchaseRequests.AsNoTracking();
-            if (dateFrom.HasValue)
-            {
-                query = query.Where(x => x.RequestDate >= dateFrom.Value);
-            }
+        var closed = Context.PurchaseRequests
+            .Where(r => r.MaterialId == materialId && r.Status == RequestStatus.Open)
+            .ExecuteUpdate(setters => setters.SetProperty(r => r.Status, RequestStatus.Fulfilled));
 
-            if (dateTo.HasValue)
-            {
-                query = query.Where(x => x.RequestDate <= dateTo.Value);
-            }
-
-            if (materialId.HasValue)
-            {
-                query = query.Where(x => x.MaterialId == materialId.Value);
-            }
-
-            return query.OrderBy(x => x.Id).ToList();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Ошибка при получении всех объектов");
-            throw;
-        }
+        Logger.LogInformation("PurchaseRequest: закрыто заявок {Count}", closed);
     }
 }

@@ -1,12 +1,6 @@
-﻿using OTP.Entities;
-
 namespace OTP.Repositories;
 
-public interface IMaterialRepository
+public interface IMaterialRepository : ICrudRepository<Material>
 {
-    IEnumerable<Material> ReadMaterials();
-    Material ReadMaterialById(int id);
-    void CreateMaterial(Material material);
-    void UpdateMaterial(Material material);
-    void DeleteMaterial(int id);
+    bool NameExists(string name, int excludeId);
 }

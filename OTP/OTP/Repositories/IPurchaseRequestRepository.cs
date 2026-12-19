@@ -1,10 +1,8 @@
-﻿using OTP.Entities;
-
 namespace OTP.Repositories;
 
-public interface IPurchaseRequestRepository
+public interface IPurchaseRequestRepository : IOperationRepository<PurchaseRequest>
 {
-    IEnumerable<PurchaseRequest> ReadPurchaseRequests(DateTime? dateFrom = null, DateTime? dateTo = null,
-        int? materialId = null);
-    void CreatePurchaseRequest(PurchaseRequest purchaseRequest);
+    bool HasOpenRequest(int materialId);
+
+    void CloseOpenRequests(int materialId);
 }
